@@ -104,6 +104,14 @@ describe("query and body parameters match the server", () => {
     const fetch = mockFetch(...fileIds("sv1", "cs1"), { ok: true });
     await (await newClient()).avqi.calculate(audio, audio);
     expect(queryOf(fetch, "/api/calculate-avqi")).toMatchObject({ svFileId: "sv1", csFileId: "cs1", version: "v03.01" });
+    expect(queryOf(fetch, "/api/calculate-avqi")).not.toHaveProperty("sampleRate");
+  });
+
+  // The French cut-off (2.33) was validated on 11,025 Hz recordings.
+  test("avqi sends sampleRate when asked", async () => {
+    const fetch = mockFetch(...fileIds("sv1", "cs1"), { ok: true });
+    await (await newClient()).avqi.calculate(audio, audio, "v03.01", undefined, 11025);
+    expect(queryOf(fetch, "/api/calculate-avqi")).toMatchObject({ version: "v03.01", sampleRate: "11025" });
   });
 
   test("dsi sends the voice-range values", async () => {

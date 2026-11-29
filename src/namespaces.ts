@@ -89,11 +89,17 @@ export class AvqiNamespace {
     connectedSpeech: AudioInput,
     version: "v03.01" | "v02.03" = "v03.01",
     email?: string,
+    /**
+     * 11025 computes the score on 11,025 Hz copies of both files, the sampling rate of the
+     * French validation study (Pommée et al. 2020): use it with the French cut-off 2.33.
+     */
+    sampleRate?: 11025,
   ): Promise<GetCalculateAvqiResponses[200]> {
     const effectiveEmail = email ?? this.email;
     const svId = await uploadAssignFileId(this.baseUrl, this.authHeaders, sustainedVowel, effectiveEmail);
     const csId = await uploadAssignFileId(this.baseUrl, this.authHeaders, connectedSpeech, effectiveEmail);
     const params = new URLSearchParams({ svFileId: svId, csFileId: csId, version });
+    if (sampleRate) params.set("sampleRate", String(sampleRate));
     const resp = await fetchWithRetry(`${this.baseUrl}/api/calculate-avqi?${params.toString()}`, {
       headers: this.authHeaders,
     });
