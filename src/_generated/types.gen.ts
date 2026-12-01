@@ -89,29 +89,27 @@ export type PostPronunciationAssessmentResponses = {
      */
     200: {
         /**
-         * Phoneme-level pronunciation accuracy score (0-100)
+         * Azure recognition status ("Success" when speech was recognized)
          */
-        accuracyScore?: number;
+        RecognitionStatus?: string;
         /**
-         * Natural speech flow and timing score (0-100)
+         * Recognition start offset in 100-nanosecond units
          */
-        fluencyScore?: number;
+        Offset?: string;
         /**
-         * Coverage of reference text score (0-100)
+         * Recognition duration in 100-nanosecond units
          */
-        completenessScore?: number;
+        Duration?: string;
         /**
-         * Speech qualities assessment score (0-100)
+         * The recognized text with proper formatting
          */
-        prosodyScore?: number;
+        DisplayText?: string;
         /**
-         * Overall weighted pronunciation score
+         * Array of recognition hypotheses; read NBest[0]. It holds the recognized text (Lexical, ITN, MaskedITN, Display), Confidence, and the scores AccuracyScore, FluencyScore, CompletenessScore, ProsodyScore and PronScore (0-100), then Words[]. Each word has Word, Offset, Duration, AccuracyScore and ErrorType (None, Omission, Insertion, Mispronunciation, UnexpectedBreak, MissingBreak, Monotone). Under 30 s, each word also has Syllables[] and Phonemes[] (each with its AccuracyScore) and prosody Feedback.
          */
-        pronScore?: number;
-        /**
-         * Error details with specific rejection reasons if applicable
-         */
-        error?: string;
+        NBest?: Array<{
+            [key: string]: unknown;
+        }>;
     };
 };
 
@@ -178,7 +176,7 @@ export type PostPronunciationAssessmentWithPitchResponses = {
          */
         DisplayText?: string;
         /**
-         * Array of N-best recognition hypotheses. Each NBest[i] contains the standard Azure pronunciation fields (Confidence, Lexical, ITN, MaskedITN, Display, PronunciationAssessment, Words[]) — and each NBest[i].Words[j] is augmented with an additional `Pitch` array containing F0 samples (Hz) measured over the word's timespan via parselmouth. Words[j] also carry the standard Azure fields: Word, Offset, Duration, PronunciationAssessment {AccuracyScore, ErrorType}, Phonemes[], Syllables[].
+         * Same fields as /api/pronunciation-assessment (scores on NBest[0], then Words[] with Word, Offset, Duration, AccuracyScore, ErrorType, and under 30 s Syllables[] and Phonemes[]). Each word also carries a `Pitch` array of F0 samples (Hz) measured over the word's timespan via parselmouth.
          */
         NBest?: Array<{
             [key: string]: unknown;
@@ -450,6 +448,10 @@ export type GetCalculateAvqiData = {
          * AVQI algorithm version: "v02.03" or "v03.01" - REQUIRED
          */
         version: string;
+        /**
+         * Optional. "11025" computes the score on 11,025 Hz copies of both files, the sampling rate of the French validation study (Pommée et al. 2020): use it with the French cut-off 2.33. On our synthetic voices the score is 0.5 to 1.1 lower at 11,025 Hz than at 44.1 kHz. Omit it for the other languages
+         */
+        sampleRate?: number;
     };
     url: '/api/calculate-avqi';
 };
@@ -2738,7 +2740,7 @@ export type PostVoiceAssessmentResponses = {
             [key: string]: unknown;
         };
         /**
-         * object - Key results: avqi, avqi_cpps, jitter_local_percent, shimmer_local_percent, mean_f0_hz, hnr_db, cpp_db, gne, h1_h2_db, abi, the severities (jitter, shimmer, hnr, cpp, breathiness) and abnormal_flags [{measure, severity}]. A key is absent when its measure failed.
+         * object - Key results: avqi, avqi_cpps, jitter_local_percent, shimmer_local_percent, mean_f0_hz, hnr_db, cpp_db, gne, h1_h2_db, abi, the severities (jitter, shimmer, hnr, cpp, breathiness), recording_level_dbfs and recording_quality (Good / Suboptimal / Poor, the held vowel's level; Poor means the voice-quality numbers are unreliable) and abnormal_flags [{measure, severity}]. A key is absent when its measure failed.
          */
         summary?: {
             [key: string]: unknown;

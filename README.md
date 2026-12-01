@@ -87,9 +87,9 @@ const result = await client.pronunciation.assess(
   "Hello, my name is Alex.",
   "en-US",
 );
-const best = (result["NBest"] as Array<Record<string, unknown>>)[0];
+const best = result.NBest?.[0] ?? {};
 console.log(best["AccuracyScore"], best["FluencyScore"], best["PronScore"]);
-for (const word of best["Words"] as Array<Record<string, unknown>>) {
+for (const word of (best["Words"] ?? []) as Array<Record<string, unknown>>) {
   console.log(word["Word"], word["AccuracyScore"], word["ErrorType"]);
 }
 ```
